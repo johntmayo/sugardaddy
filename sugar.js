@@ -1,5 +1,5 @@
 // All distances in the spill are relative to a 1000-unit-wide table.
-function createSpill(canvas) {
+function createSpill(canvas, onVanish) {
   const ctx = canvas.getContext("2d");
   const pile = document.createElement("canvas");
   pile.width = 2000;
@@ -116,6 +116,7 @@ function createSpill(canvas) {
     if (cleared) return;
     cleared = true;
     canvas.parentElement.classList.add("wiped");
+    onVanish();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return draw();
     const ratio = canvas.width / canvas.clientWidth;
     const origin = x * ratio;

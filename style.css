@@ -152,6 +152,7 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: -.035em }
   margin: -7px 0;
   font-weight: 650;
 }
+#reload { margin: 12px auto 0; text-align: center }
 .samples {
   margin-top: 16px;
   display: grid;

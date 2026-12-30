@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const stage = $("stage");
 const canvas = $("sugar");
 const surface = $("surface");
-const spill = createSpill(canvas);
+const spill = createSpill(canvas, playBrush);
 const guide = $("guide");
 const editor = $("editor");
 const alignment = $("alignment");
@@ -10,6 +10,49 @@ const file = $("file");
 const samples = document.querySelector(".samples");
 let playing = false;
 let photo, draft;
+
+// Prepare on a user gesture: iOS may suspend audio until a tap, or after
+// returning from the background. The trick still works without audio.
+let audio, brush;
+function prepareBrush() {
+  if (!window.AudioContext) return;
+  try {
+    audio ??= new AudioContext({latencyHint: "interactive"});
+    if (audio.state !== "running") audio.resume().catch(() => {});
+    if (brush) return;
+
+    // Short, irregular bursts of friction under one soft 280 ms stroke.
+    brush = audio.createBuffer(1, Math.ceil(audio.sampleRate * .28), audio.sampleRate);
+    const samples = brush.getChannelData(0);
+    let grit = 0;
+    const decay = Math.exp(-1 / (.002 * audio.sampleRate));
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / samples.length;
+      if (Math.random() < 310 / audio.sampleRate) grit = Math.random();
+      grit *= decay;
+      const envelope = Math.sin(Math.PI * t) * (1 - t);
+      samples[i] = (Math.random() * 2 - 1) * envelope * (.76 + .58 * grit);
+    }
+  } catch {
+    brush = null;
+  }
+}
+function playBrush() {
+  if (!brush || audio.state === "closed") return;
+  const now = audio.currentTime;
+  const source = audio.createBufferSource();
+  source.buffer = brush;
+  source.playbackRate.value = .96 + Math.random() * .08;
+  // Sweep from a dry brush to a softer, lower whoosh as the grains disappear.
+  const filter = audio.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = .72;
+  filter.frequency.setValueAtTime(1050, now);
+  filter.frequency.exponentialRampToValueAtTime(1950, now + .065);
+  filter.frequency.exponentialRampToValueAtTime(520, now + .27);
+  source.connect(filter).connect(audio.destination);
+  source.start(now);
+}
 
 function sample(name, label) {
   const button = document.createElement("button");
@@ -52,6 +95,7 @@ function perform(active) {
   document.body.classList.toggle("playing", playing);
   spill.restore();
   if (playing) {
+    prepareBrush();
     canvas.focus({preventScroll: true});
     // iPhone Safari uses standalone Home Screen mode instead of Fullscreen API.
     if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches) {
@@ -60,6 +104,7 @@ function perform(active) {
   } else {
     if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
     $("start").focus({preventScroll: true});
+    applyUpdate();
   }
 }
 $("start").onclick = () => perform(true);
@@ -72,7 +117,10 @@ document.addEventListener("keydown", event => {
 canvas.onkeydown = event => {
   if (event.key === " " || event.key === "Enter") {
     event.preventDefault();
-    if (!event.repeat) spill.toggle();
+    if (!event.repeat) {
+      prepareBrush();
+      spill.toggle();
+    }
   }
 };
 
@@ -84,6 +132,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 canvas.oncontextmenu = event => event.preventDefault();
 canvas.onpointerdown = event => {
   if (!event.isPrimary || event.button !== 0) return;
+  prepareBrush();
   endContact();
   canvas.setPointerCapture(event.pointerId);
   const start = point(event);
@@ -105,6 +154,7 @@ function move(event) {
 canvas.onpointermove = move;
 canvas.onpointerup = event => {
   if (contact?.id !== event.pointerId) return;
+  if (audio?.state === "suspended") prepareBrush();
   move(event);
   if (!contact.moving) {
     const now = performance.now();
@@ -196,6 +246,7 @@ file.onchange = async () => {
   } finally {
     URL.revokeObjectURL(src);
     $("choosePhoto").disabled = $("replace").disabled = false;
+    applyUpdate();
   }
 };
 $("cancel").onclick = () => editor.close();
@@ -257,8 +308,55 @@ editor.onclose = () => {
   draft = null;
 };
 
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("./sw.js").catch(() => {
+let updateReady = false;
+function applyUpdate() {
+  if (!updateReady || document.hidden || playing || editor.open || guide.open || $("choosePhoto").disabled) return;
+  updateReady = false;
+  if (!photo) {
+    location.reload();
+    return;
+  }
+  // A custom photo only lives in this page. Don't silently discard it.
+  if ($("reload")) return;
+  const reload = document.createElement("button");
+  reload.id = "reload";
+  reload.className = "link";
+  reload.textContent = "Update ready · Reload and clear photo";
+  reload.onclick = () => location.reload();
+  $("choices").append(reload);
+}
+
+if ("serviceWorker" in navigator) {
+  const workers = navigator.serviceWorker;
+  let controlled = Boolean(workers.controller);
+  function updated() {
+    updateReady = true;
+    applyUpdate();
+  }
+  workers.addEventListener("message", event => {
+    if (event.data === "updated") updated();
+  });
+  workers.addEventListener("controllerchange", () => {
+    // First installation claims the current page, which is already fresh.
+    if (controlled) updated();
+    controlled = true;
+  });
+  guide.addEventListener("close", applyUpdate);
+  editor.addEventListener("close", applyUpdate);
+
+  workers.register("./sw.js", {updateViaCache: "none"}).then(registration => {
+    function check() {
+      if (document.hidden) return;
+      applyUpdate();
+      workers.controller?.postMessage("check");
+      registration.update().catch(() => {}); // Offline is expected.
+    }
+    if (workers.controller) workers.controller.postMessage("check");
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
+    window.addEventListener("pageshow", event => { if (event.persisted) check(); });
+    setInterval(check, 60_000);
+  }).catch(() => {
     console.warn("Offline mode unavailable.");
   });
 }
