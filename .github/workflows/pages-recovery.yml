@@ -1,0 +1,36 @@
+name: Publish Sugar Swipe directly
+
+# Keep ordinary pushes on the branch publisher. Run this fallback when
+# installing it, or manually from Actions if the default queue stalls.
+on:
+  push:
+    branches: [cursor/sugar-swipe-iphone]
+    paths: [.github/workflows/pages-recovery.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/cursor/sugar-swipe-iphone'
+    runs-on: ubuntu-24.04-arm
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare static app
+        run: |
+          mkdir _site
+          cp -r index.html app.webmanifest style.css app.js sugar.js sw.js assets _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Publish to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4
