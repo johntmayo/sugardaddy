@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Sugar Swipe</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="preload" href="assets/walnut.jpg" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sugar.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9.5A9 9 0 1 1 4 16"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M3.8 6.7h3L8.7 4h6.6l1.9 2.7h3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H3.8a2 2 0 0 1-2-2V8.7a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="wand" viewBox="0 0 24 24"><path d="m3 18 11-11 3 3L6 21a1 1 0 0 1-1.5 0L3 19.5A1 1 0 0 1 3 18ZM11 10l3 3M6 3v5M3.5 5.5h5M19 14v5m-2.5-2.5h5M19.5 2v4m-2-2h4"/></symbol>
+    <symbol id="finger" viewBox="0 0 24 24"><path d="M8 11V6a1.6 1.6 0 0 1 3.2 0v4.5a1.6 1.6 0 0 1 3.2 0v.9a1.6 1.6 0 0 1 3.2 0v1.1c.5-1.7 3-1.2 3 .5 0 5.6-1.1 9-6.5 9H13c-3.5 0-4.5-1.2-6.5-3.7l-3-3.7c-1.4-2 .9-3.6 2.2-2.4L8 14.3V11Z"/><path d="M4.3 7.4a5.5 5.5 0 1 1 10.6-1.2"/></symbol>
+    <symbol id="swipe" viewBox="0 0 28 26"><path d="M7 1 4 4l3 3m14-6 3 3-3 3M4 4h20M11 17V9.5a1.7 1.7 0 0 1 3.4 0v4a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.1 0v1a1.6 1.6 0 0 1 3.1.5c0 5-1.7 8.5-6.2 8.5h-2c-3 0-4.3-1-6.2-3.4l-2.5-3c-1.3-1.8.6-3.4 2.1-2.4l2 1.3Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" stroke-width="3"/></symbol>
+  </svg>
+
+  <main>
+    <header>
+      <h1>
+        <svg class="mark" viewBox="0 0 63 58" aria-hidden="true">
+          <g stroke="#362219" stroke-linejoin="round" stroke-width="2.4" transform="rotate(-9 25 34)">
+            <path fill="#fffcf6" d="M5 21 23 12 45 22 27 32Z"/>
+            <path fill="#f5ddc2" d="M27 32 45 22V44L27 54Z"/>
+            <path fill="#fff5e7" d="M5 21 27 32V54L5 43Z"/>
+            <path stroke-linecap="round" stroke-width="2" d="M10 37h.1m4 5h.1m4-3h.1m4 7h.1m10-6h.1m4 3h.1m4-9h.1M19 21h.1m5 4h.1"/>
+          </g>
+          <path fill="#e55230" d="M45 0c1.8 8.5 3 10 10 12-7 1.8-8.2 3.5-10 12-1.7-8.5-3-10.2-10-12 7-2 8.3-3.5 10-12ZM56 20q1 6 6.5 7Q57 28 56 34q-1-6-6.5-7 5.5-1 6.5-7Z"/>
+        </svg>
+        Sugar Swipe
+      </h1>
+      <button id="help" class="pill">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="M9 9a3 3 0 1 1 4.9 2.3c-1.2.9-1.9 1.2-1.9 2.4M12 17h.01" stroke-width="2.1"/></svg>
+        How it works
+      </button>
+    </header>
+
+    <section id="stage" aria-label="Sugar trick">
+      <div id="surface" class="texture walnut"></div>
+      <canvas id="sugar" role="button" tabindex="0" aria-label="Swipe across the sugar to make it disappear"></canvas>
+      <span class="preview glass">
+        <svg viewBox="0 0 24 24"><path d="M1.5 12S5 4.8 12 4.8 22.5 12 22.5 12 19 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+        Preview
+      </span>
+      <button id="resetButton" aria-label="Restore sugar" title="Restore sugar" class="round glass"><svg><use href="#reset"/></svg></button>
+      <span id="hint"><svg viewBox="0 0 28 26"><use href="#swipe"/></svg>Swipe to try</span>
+    </section>
+
+    <section id="choices" aria-labelledby="surfaceTitle">
+      <div class="row">
+        <h2 id="surfaceTitle">Table surface</h2>
+        <button id="choosePhoto" class="link"><svg><use href="#camera"/></svg>Use photo</button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <div class="samples"></div>
+      <p role="alert" id="error" hidden></p>
+    </section>
+    <footer>
+      <button class="primary" id="start"><svg><use href="#wand"/></svg>Start trick</button>
+      <p><svg><use href="#finger"/></svg>Press and hold anywhere to exit</p>
+    </footer>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="row">
+      <h2 id="guideTitle">How it works</h2>
+      <button class="round" id="dismiss" aria-label="Close instructions"><svg><use href="#close"/></svg></button>
+    </div>
+    <h3>Match the table</h3>
+    <p>Choose a surface or tap <b>Use photo</b>. Take a picture straight down at the spot where your phone will lie. Drag and zoom to line up the grain or pattern.</p>
+    <h3>Make the sugar vanish</h3>
+    <p>Tap <b>Start trick</b>, lay your phone flat, then swipe a finger across the sugar. Double-tap to bring it back.</p>
+    <h3>Return to setup</h3>
+    <p>Hold anywhere for a second or press Esc.</p>
+    <p class="tip">On iPhone, use Safari’s Share → Add to Home Screen, then launch from the icon to hide the browser bars.</p>
+    <button id="gotIt" class="primary">Got it</button>
+  </dialog>
+
+  <dialog id="editor" aria-label="Match your table photo">
+    <div id="alignment"></div>
+    <div class="row tools">
+      <button class="glass round" id="cancel" aria-label="Cancel"><svg><use href="#close"/></svg></button>
+      <button class="glass pill" id="replace"><svg><use href="#camera"/></svg>New photo</button>
+    </div>
+    <div class="adjust">
+      <div class="row">
+        <strong>Drag to align</strong>
+        <button id="rotate"><svg><use href="#reset"/></svg>Rotate</button>
+      </div>
+      <label>Zoom<input type="range" min="1" max="6" step=".01" id="zoom"></label>
+      <label>Brightness<input type="range" min=".35" max="1.65" step=".01" id="light"></label>
+      <button id="apply" class="primary">Use this photo</button>
+    </div>
+  </dialog>
+</body>
+</html>

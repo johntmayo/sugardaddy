@@ -1,0 +1,13 @@
+{
+  "name": "Sugar Swipe",
+  "short_name": "Sugar Swipe",
+  "description": "A sleight-of-hand trick with disappearing sugar.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#faf7f0",
+  "icons": [
+    { "src": "assets/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
