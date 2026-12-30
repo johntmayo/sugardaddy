@@ -22,7 +22,8 @@ No manual version bump is needed for edits to existing files. When adding or rem
 
 1. Choose a texture, or tap **Use photo** and take a straight-down photo of the exact spot where the phone will lie. The photo is processed in memory on your device and discarded on reload.
 2. Lay the phone down. Drag and pinch to line up the edges of the tabletop, then match the brightness. The controls disappear while dragging. Tap **Use this photo**.
-3. Tap **Start trick**. Swipe across the sugar in any direction. Double-tap to restore it. Hold still for a second to leave the trick. With a keyboard, use Space or Enter on the canvas and Esc to exit.
+3. Tap **Start trick**. Swipe across the sugar in any direction. Tap once to show **Reset** and **Exit**, or tap again to hide them. Reset brings back the sugar without leaving the trick. Exit returns to setup.
+4. For a discreet reset, double-tap. Hold still for a second to exit. With a keyboard, use Space or Enter on the canvas and Esc to exit.
 
 For the best illusion, use diffuse light, a matte table, and a nearly overhead viewing angle. The photo is a static backdrop; moving the phone changes the alignment. iOS may still show its status and home indicators.
 

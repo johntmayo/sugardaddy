@@ -21,17 +21,15 @@ function prepareBrush() {
     if (audio.state !== "running") audio.resume().catch(() => {});
     if (brush) return;
 
-    // Short, irregular bursts of friction under one soft 280 ms stroke.
-    brush = audio.createBuffer(1, Math.ceil(audio.sampleRate * .28), audio.sampleRate);
+    // Short, irregular bursts of friction under a 360 ms stroke.
+    brush = audio.createBuffer(1, Math.ceil(audio.sampleRate * .36), audio.sampleRate);
     const samples = brush.getChannelData(0);
     let grit = 0;
     const decay = Math.exp(-1 / (.002 * audio.sampleRate));
     for (let i = 0; i < samples.length; i++) {
-      const t = i / samples.length;
       if (Math.random() < 310 / audio.sampleRate) grit = Math.random();
       grit *= decay;
-      const envelope = Math.sin(Math.PI * t) * (1 - t);
-      samples[i] = (Math.random() * 2 - 1) * envelope * (.76 + .58 * grit);
+      samples[i] = (Math.random() * 2 - 1) * (.76 + .38 * grit);
     }
   } catch {
     brush = null;
@@ -43,14 +41,20 @@ function playBrush() {
   const source = audio.createBufferSource();
   source.buffer = brush;
   source.playbackRate.value = .96 + Math.random() * .08;
-  // Sweep from a dry brush to a softer, lower whoosh as the grains disappear.
+  const end = now + brush.duration / source.playbackRate.value;
   const filter = audio.createBiquadFilter();
   filter.type = "bandpass";
   filter.Q.value = .72;
   filter.frequency.setValueAtTime(1050, now);
-  filter.frequency.exponentialRampToValueAtTime(1950, now + .065);
-  filter.frequency.exponentialRampToValueAtTime(520, now + .27);
-  source.connect(filter).connect(audio.destination);
+  filter.frequency.exponentialRampToValueAtTime(1350, end);
+
+  // Build gently right up to the cutoff. A 7 ms release keeps the stop click-free.
+  const envelope = audio.createGain();
+  envelope.gain.setValueAtTime(0, now);
+  envelope.gain.linearRampToValueAtTime(.26, now + .025);
+  envelope.gain.linearRampToValueAtTime(.39, end - .007);
+  envelope.gain.linearRampToValueAtTime(0, end);
+  source.connect(filter).connect(envelope).connect(audio.destination);
   source.start(now);
 }
 
@@ -82,7 +86,19 @@ $("help").onclick = () => guide.showModal();
 $("dismiss").onclick = $("gotIt").onclick = () => guide.close();
 $("resetButton").onclick = spill.restore;
 
-let contact, hold, lastTap;
+let contact, hold, lastTap, tapTimer;
+function hideControls() {
+  clearTimeout(tapTimer);
+  lastTap = null;
+  stage.classList.remove("controls-open");
+}
+$("resetTrick").onclick = () => {
+  hideControls();
+  spill.restore();
+  canvas.focus({preventScroll: true});
+};
+$("exitTrick").onclick = () => perform(false);
+
 function endContact() {
   clearTimeout(hold);
   contact = null;
@@ -90,7 +106,7 @@ function endContact() {
 function perform(active) {
   if (playing === active) return;
   endContact();
-  lastTap = null;
+  hideControls();
   playing = active;
   document.body.classList.toggle("playing", playing);
   spill.restore();
@@ -119,6 +135,7 @@ canvas.onkeydown = event => {
     event.preventDefault();
     if (!event.repeat) {
       prepareBrush();
+      hideControls();
       spill.toggle();
     }
   }
@@ -134,6 +151,7 @@ canvas.onpointerdown = event => {
   if (!event.isPrimary || event.button !== 0) return;
   prepareBrush();
   endContact();
+  clearTimeout(tapTimer);
   canvas.setPointerCapture(event.pointerId);
   const start = point(event);
   contact = {id: event.pointerId, start, prev: start, moving: false};
@@ -145,7 +163,7 @@ function move(event) {
   if (!contact.moving) {
     if (distance(contact.start, next) < 10) return;
     clearTimeout(hold);
-    lastTap = null;
+    hideControls();
     contact.moving = true;
   }
   spill.swipe(contact.prev, next);
@@ -159,9 +177,13 @@ canvas.onpointerup = event => {
   if (!contact.moving) {
     const now = performance.now();
     if (lastTap && now - lastTap.time < 350 && distance(lastTap, contact.start) < 45) {
+      hideControls();
       spill.restore();
-      lastTap = null;
-    } else lastTap = {...contact.start, time: now};
+    } else {
+      lastTap = {...contact.start, time: now};
+      // Wait out the double-tap window so a quick reset never flashes the buttons.
+      if (playing) tapTimer = setTimeout(() => stage.classList.toggle("controls-open"), 350);
+    }
   }
   endContact();
 };

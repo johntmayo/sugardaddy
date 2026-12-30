@@ -55,6 +55,10 @@
       </span>
       <button id="resetButton" aria-label="Restore sugar" title="Restore sugar" class="round glass"><svg><use href="#reset"/></svg></button>
       <span id="hint"><svg viewBox="0 0 28 26"><use href="#swipe"/></svg>Swipe to try</span>
+      <div id="trickControls" class="glass" role="group" aria-label="Trick controls">
+        <button id="resetTrick"><svg><use href="#reset"/></svg>Reset</button>
+        <button id="exitTrick"><svg><use href="#close"/></svg>Exit</button>
+      </div>
     </section>
 
     <section id="choices" aria-labelledby="surfaceTitle">
@@ -68,7 +72,7 @@
     </section>
     <footer>
       <button class="primary" id="start"><svg><use href="#wand"/></svg>Start trick</button>
-      <p><svg><use href="#finger"/></svg>Press and hold anywhere to exit</p>
+      <p><svg><use href="#finger"/></svg>Tap anywhere during the trick to reset or exit</p>
     </footer>
   </main>
 
@@ -81,8 +85,8 @@
     <p>Choose a surface or tap <b>Use photo</b>. Take a picture straight down at the spot where your phone will lie. Drag and zoom to line up the grain or pattern.</p>
     <h3>Make the sugar vanish</h3>
     <p>Tap <b>Start trick</b>, lay your phone flat, then swipe a finger across the sugar. Double-tap to bring it back.</p>
-    <h3>Return to setup</h3>
-    <p>Hold anywhere for a second or press Esc.</p>
+    <h3>Reset or exit</h3>
+    <p>Tap once to show <b>Reset</b> and <b>Exit</b>. Tap again to hide them. You can also hold anywhere for a second or press Esc to exit.</p>
     <p class="tip">On iPhone, use Safari’s Share → Add to Home Screen, then launch from the icon to hide the browser bars.</p>
     <button id="gotIt" class="primary">Got it</button>
   </dialog>

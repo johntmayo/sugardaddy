@@ -214,7 +214,7 @@ footer p {
 }
 footer p svg { width: 18px; height: 18px; stroke-width: 1.6 }
 body.playing, body:has(dialog[open]) { overflow: hidden; overscroll-behavior: none }
-.playing main > :not(#stage), .playing #stage > :not(#sugar, #surface) { display: none }
+.playing main > :not(#stage), .playing #stage > :is(.preview, #resetButton, #hint) { display: none }
 .playing #stage, #editor {
   position: fixed;
   inset: 0;
@@ -227,6 +227,39 @@ body.playing, body:has(dialog[open]) { overflow: hidden; overscroll-behavior: no
   padding: 0;
 }
 .playing #sugar { cursor: none; outline: none }
+#trickControls { display: none }
+.playing #trickControls {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + var(--bottom));
+  transform: translateX(-50%);
+  padding: 4px;
+  border-radius: 32px;
+  background: #21160fc9;
+  opacity: 0;
+  pointer-events: none;
+}
+.playing .controls-open #trickControls, .playing #trickControls:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.playing #stage.controls-open #sugar { cursor: default }
+#trickControls button {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 28px;
+  font-size: 15px;
+}
+#trickControls button:is(:hover, :focus-visible, :active) { background: #ffffff26 }
+#trickControls::before {
+  content: "";
+  height: 22px;
+  width: 1px;
+  background: #fff5;
+}
+#resetTrick { order: -1 }
 dialog {
   width: min(440px, 100% - 32px);
   padding: 26px;
